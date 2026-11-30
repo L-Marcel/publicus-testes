@@ -9,9 +9,9 @@ public class PublicusLoginTest extends GenericWebTest {
 
   @Test
   void mustLoginAsRecepcionist() {
-    LoginPage home = new LoginPage(driver);
+    LoginPage login = new LoginPage(driver);
 
-    home
+    login
       .navigate(url)
       .login("r", "r")
       .menus(
@@ -25,9 +25,9 @@ public class PublicusLoginTest extends GenericWebTest {
 
   @Test
   void mustLoginAsResponsible() {
-    LoginPage home = new LoginPage(driver);
+    LoginPage login = new LoginPage(driver);
 
-    home
+    login
       .navigate(url)
       .login("f", "f")
       .menus(
