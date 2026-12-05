@@ -3,6 +3,8 @@ package ufrn.imd.abstracts;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -18,6 +20,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public abstract class GenericPage<T extends GenericPage<?>> {
   public static final Logger logger = Logger.getLogger(GenericPage.class.getName());
+  private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+  private static final By DIALOG_LOCATOR = By.xpath("//*[@role='dialog' or @role='alertdialog']");
   private Map<Duration, WebDriverWait> waits;
   protected WebDriver driver;
 
@@ -202,5 +206,165 @@ public abstract class GenericPage<T extends GenericPage<?>> {
 
     logger.info("Toast verificado \"" + expectedMessage + "\"");
     return this.self();
+  }
+
+  protected boolean waitBriefly(
+    Duration timeout,
+    Function<? super WebDriver, Boolean> condition
+  ) {
+    try {
+      return Boolean.TRUE.equals(
+        this.waits.computeIfAbsent(
+          timeout,
+          t -> new WebDriverWait(this.driver, t)
+        ).until(condition)
+      );
+    } catch (TimeoutException ignored) {
+      return false;
+    }
+  }
+
+  protected void waitUntilGone(String description, String cssSelector) {
+    this.until(
+      description,
+      d -> Boolean.TRUE.equals(
+        ((JavascriptExecutor) d).executeScript(
+          "return document.querySelector(arguments[0]) === null;",
+          cssSelector
+        )
+      )
+    );
+  }
+
+  protected WebElement clickableFieldByLabel(String label) {
+    logger.info("Buscando campo clicável \"" + label + "\"");
+    return this.until(
+      "campo \"" + label + "\" não encontrado ou não habilitado",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//flt-semantics-host//*[" +
+            "(self::input or self::textarea or @role='textbox' or self::flt-semantics)" +
+            " and not(ancestor-or-self::*[@disabled or @aria-disabled='true'])" +
+            " and (normalize-space(@aria-label)='" + label + "'" +
+            " or normalize-space(@placeholder)='" + label + "'" +
+            " or (normalize-space()='" + label + "' and not(.//*[normalize-space()='" + label + "' and (self::input or self::textarea or @role='textbox' or self::flt-semantics)])))" +
+            "]"
+        )
+      )
+    );
+  }
+
+  protected WebElement clickableByRoleAndText(String role, String text) {
+    return this.until(
+      "elemento \"" + text + "\" (" + role + ") não encontrado ou não clicável",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//*[@role='" + role + "' and (normalize-space()='" + text + "' or normalize-space(@aria-label)='" + text + "')]"
+        )
+      )
+    );
+  }
+
+  protected WebElement clickableByRoleContaining(String role, String text) {
+    return this.until(
+      "elemento contendo \"" + text + "\" (" + role + ") não encontrado ou não clicável",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//*[@role='" + role + "' and (contains(normalize-space(), '" + text + "') or contains(normalize-space(@aria-label), '" + text + "'))]"
+        )
+      )
+    );
+  }
+
+  protected boolean hasVisibleButtonContaining(String text) {
+    return Boolean.TRUE.equals(
+      ((JavascriptExecutor) driver).executeScript(
+        "const needle = arguments[0];" +
+          "const nodes = document.querySelectorAll(\"[role='button']\");" +
+          "for (const el of nodes) {" +
+          "  const label = (el.getAttribute('aria-label') || '') + ' ' + (el.textContent || '');" +
+          "  if (label.includes(needle)) {" +
+          "    const rect = el.getBoundingClientRect();" +
+          "    if (rect.width > 0 && rect.height > 0) return true;" +
+          "  }" +
+          "}" +
+          "return false;",
+        text
+      )
+    );
+  }
+
+  protected void selectModalOptions(String fieldLabel, String... options) {
+    logger.info("Abrindo seleção de \"" + fieldLabel + "\"");
+
+    this.clickableFieldByLabel(fieldLabel).click();
+
+    this.until(
+      "modal de \"" + fieldLabel + "\" não apareceu",
+      ExpectedConditions.visibilityOfElementLocated(DIALOG_LOCATOR)
+    );
+
+    for (String option : options) {
+      logger.info("Selecionando opção \"" + option + "\" em \"" + fieldLabel + "\"");
+      WebElement item = this.until(
+        "opção \"" + option + "\" não encontrada em \"" + fieldLabel + "\"",
+        ExpectedConditions.elementToBeClickable(
+          By.xpath(
+            "//*[@role='dialog' or @role='alertdialog']//*[" +
+              "normalize-space(@aria-label)='" + option + "'" +
+              " or (normalize-space()='" + option + "' and not(.//*[normalize-space()='" + option + "']))]"
+          )
+        )
+      );
+      item.click();
+    }
+
+    WebElement okButton = this.until(
+      "botão \"OK\" não encontrado no modal de \"" + fieldLabel + "\"",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//*[@role='dialog' or @role='alertdialog']//*[@role='button'" +
+            " and (normalize-space()='OK' or normalize-space(@aria-label)='OK')]"
+        )
+      )
+    );
+    okButton.click();
+
+    this.waitUntilGone("modal de \"" + fieldLabel + "\" não fechou", "[role='dialog'], [role='alertdialog']");
+  }
+
+  protected void selectDate(String fieldLabel, LocalDate date) {
+    String formattedDate = date.format(DATE_FORMATTER);
+    logger.info("Selecionando data em \"" + fieldLabel + "\": " + formattedDate);
+
+    this.clickableFieldByLabel(fieldLabel).click();
+
+    this.until(
+      "seletor de data não apareceu",
+      ExpectedConditions.visibilityOfElementLocated(DIALOG_LOCATOR)
+    );
+
+    this.clickableByRoleAndText("button", "Mudar para modo de entrada").click();
+
+    WebElement dateInput = this.until(
+      "campo \"Inserir data\" não encontrado",
+      ExpectedConditions.visibilityOfElementLocated(
+        By.xpath("//*[@role='dialog' or @role='alertdialog']//*[self::input or self::textarea]")
+      )
+    );
+    this.replaceText(dateInput, formattedDate);
+
+    WebElement okButton = this.until(
+      "botão \"OK\" do seletor de data não encontrado",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//*[@role='dialog' or @role='alertdialog']//*[@role='button'" +
+            " and (normalize-space()='OK' or normalize-space(@aria-label)='OK')]"
+        )
+      )
+    );
+    okButton.click();
+
+    this.waitUntilGone("seletor de data não fechou", "[role='dialog'], [role='alertdialog']");
   }
 }

@@ -13,7 +13,7 @@ public class PublicusLoginTest extends GenericWebTest {
 
     login
       .navigate(url)
-      .login("r", "r")
+      .login("rec", "r")
       .menus(
         "Início",
         "Agendamentos",
