@@ -24,9 +24,6 @@
     "annotations": "interface"
   },
   "files.exclude": {
-    "**/*.olean": false,
-    "AGENTS.md": false,
-    "src/test/java/ufrn/imd/pages/AGENTS.md": false,
-    "src/test/java/ufrn/imd/abstracts/AGENTS.md": false
+    "**/*.olean": false
   }
 }

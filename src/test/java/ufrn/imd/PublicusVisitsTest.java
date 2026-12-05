@@ -9,11 +9,11 @@ public class PublicusVisitsTest extends GenericWebTest {
 
   @Test
   void mustCreateVisitAsRecepcionist() {
-    LoginPage home = new LoginPage(driver);
+    LoginPage login = new LoginPage(driver);
 
-    home
+    login
       .navigate(url)
-      .login("r", "r")
+      .login("rec", "r")
       .menus(
         "Início",
         "Agendamentos",
@@ -44,9 +44,9 @@ public class PublicusVisitsTest extends GenericWebTest {
 
   @Test
   void mustCreateVisitAsAdmin() {
-    LoginPage home = new LoginPage(driver);
+    LoginPage login = new LoginPage(driver);
 
-    home
+    login
       .navigate(url)
       .login("administrador", "publicus")
       .menus(
