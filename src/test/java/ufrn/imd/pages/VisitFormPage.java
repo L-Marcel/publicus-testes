@@ -8,95 +8,90 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import ufrn.imd.abstracts.GenericPage;
 
-public class CreateVisitPage extends GenericPage<CreateVisitPage> {
+public abstract class VisitFormPage<T extends VisitFormPage<T>> extends GenericPage<T> {
   private static final Pattern TIME_PATTERN = Pattern.compile("\\b(\\d{2}:\\d{2})\\b");
-  private String visitTime;
+  protected String visitTime;
 
-  public CreateVisitPage(WebDriver driver) {
+  protected VisitFormPage(WebDriver driver) {
     super(driver);
   }
 
-  @Override
-  protected CreateVisitPage self() {
-    return this;
-  }
-
-  public CreateVisitPage singleVisit() {
+  public T singleVisit() {
     this.buttonByText("Visita avulsa").click();
     logger.info("Selecionada visita avulsa");
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage groupVisit() {
+  public T groupVisit() {
     this.buttonByText("Visita em grupo").click();
     logger.info("Selecionada visita em grupo");
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage visitors(int count) {
+  public T visitors(int count) {
     this.replaceText(
       this.inputByLabel("N.º de visitantes"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de visitantes: " + count);
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage childrenOrTeens(int count) {
+  public T childrenOrTeens(int count) {
     this.replaceText(
       this.inputByLabel("N.º de crianças ou adolescentes"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de crianças ou adolescentes: " + count);
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage specialNeedsVisitors(int count) {
+  public T specialNeedsVisitors(int count) {
     this.replaceText(
       this.inputByLabel("N.º de visitantes com NE"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de visitantes com NE: " + count);
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage specialNeedsTypes(String types) {
+  public T specialNeedsTypes(String types) {
     this.replaceText(
       this.inputByLabel("Tipos de necessidades específicas"),
       types
     );
     logger.info("Preenchidos tipos de necessidades específicas");
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage accessibilityResources(String resources) {
+  public T accessibilityResources(String resources) {
     this.replaceText(
       this.textareaByLabel("Recursos de acessibilidade necessários"),
       resources
     );
     logger.info("Preenchidos recursos de acessibilidade necessários");
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage notes(String notes) {
+  public T notes(String notes) {
     this.replaceText(
       this.textareaByLabel("Observações"),
       notes
     );
     logger.info("Preenchidas observações da visita");
-    return this;
+    return this.self();
   }
 
-  public CreateVisitPage manualDateTime(String date, String time) {
+  public T manualDateTime(String date, String time) {
     this.buttonByText("definição manual").click();
     this.replaceText(this.inputByLabel("Data da visita"), date);
     this.replaceText(this.inputByLabel("Horário da visita"), time);
     this.visitTime = time;
     logger.info("Preenchidos data e horário manuais: " + date + " " + time);
-    return this;
+    return this.self();
   }
 
-  private String captureAutomaticTime() {
+  protected String captureAutomaticTime() {
     WebElement dateTimeElement = this.until(
       "data e hora automática da visita não encontradas",
       ExpectedConditions.visibilityOfElementLocated(
@@ -108,41 +103,7 @@ public class CreateVisitPage extends GenericPage<CreateVisitPage> {
     return matcher.find() ? matcher.group(1) : "";
   }
 
-  public CreateVisitPage submit() {
-    if (this.visitTime == null || this.visitTime.isBlank())
-      this.visitTime = this.captureAutomaticTime();
-    this.buttonByText("Cadastrar visita").click();
-    logger.info("Cadastro de visita enviado (horário: " + this.visitTime + ")");
-    return this;
-  }
-
-  public CreateVisitPage recentVisitCard(int totalVisitors) {
-    return this.recentVisitCard(this.visitTime, totalVisitors);
-  }
-
-  public CreateVisitPage recentVisitCard(String expectedTime, int totalVisitors) {
-    String visitorsLabel = totalVisitors == 1 ? "1 visitante" : totalVisitors + " visitantes";
-    String timeLabel = expectedTime + " h";
-
-    this.until(
-      "cartão de visita recente \"" + timeLabel + " • " + visitorsLabel + "\" não encontrado",
-      ExpectedConditions.visibilityOfElementLocated(
-        By.xpath(
-          "//flt-semantics-host//*[self::flt-semantics and not(.//form)" +
-            " and contains(normalize-space(), '" + timeLabel + "')" +
-            " and contains(normalize-space(), '" + visitorsLabel + "')]"
-        )
-      )
-    );
-
-    logger.info("Cartão de visita recente verificado \"" + timeLabel + " • " + visitorsLabel + "\"");
-    return this;
-  }
-
-  public HomePage cancel() {
-    this.buttonByText("Cancelar").click();
-    logger.info("Cadastro de visita cancelado para voltar ao início");
-    this.buttonByText("Solicitar agendamento de visita");
-    return new HomePage(driver);
+  public String visitTime() {
+    return this.visitTime;
   }
 }
