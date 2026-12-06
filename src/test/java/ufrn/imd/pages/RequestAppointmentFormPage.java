@@ -10,43 +10,30 @@ import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import ufrn.imd.abstracts.GenericPage;
 
-public class RequestAppointmentPage extends GenericPage<RequestAppointmentPage> {
-  public RequestAppointmentPage(WebDriver driver) {
+public abstract class RequestAppointmentFormPage<T extends RequestAppointmentFormPage<T>> extends GenericPage<T> {
+  protected RequestAppointmentFormPage(WebDriver driver) {
     super(driver);
   }
 
-  @Override
-  protected RequestAppointmentPage self() {
-    return this;
-  }
-
-  public RequestAppointmentPage date(LocalDate date) {
+  public T date(LocalDate date) {
     this.selectDate("Data prevista", date);
     logger.info("Data prevista definida: " + date);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage time(String expectedTime) {
-    logger.info("Selecionando hora prevista: " + expectedTime);
-
-    this.until(
-      "campo \"Hora prevista\" não ficou habilitado",
-      ExpectedConditions.elementToBeClickable(
-        By.xpath(
-          "//*[@role='button' and not(ancestor-or-self::*[@disabled or @aria-disabled='true'])" +
-            " and (contains(normalize-space(), 'Hora prevista') or contains(normalize-space(@aria-label), 'Hora prevista'))]"
-        )
-      )
-    ).click();
-
-    this.clickableByRoleContaining("menuitem", expectedTime).click();
-    this.waitUntilGone("menu de hora prevista não fechou", "[role='menu']");
-
+  public T time(String expectedTime) {
+    this.selectMenuOption("Hora prevista", expectedTime);
     logger.info("Hora prevista selecionada: " + expectedTime);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage responsible(String responsibleName) {
+  public T institution(String institutionName) {
+    this.selectMenuOption("Instituição", institutionName);
+    logger.info("Instituição selecionada: " + institutionName);
+    return this.self();
+  }
+
+  public T responsible(String responsibleName) {
     logger.info("Selecionando responsável: " + responsibleName);
 
     WebElement responsibleField = this.textareaByLabel("Responsável");
@@ -80,155 +67,141 @@ public class RequestAppointmentPage extends GenericPage<RequestAppointmentPage> 
     );
 
     logger.info("Responsável selecionado: " + responsibleName);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage educationLevels(String... levels) {
+  public T educationLevels(String... levels) {
     this.selectModalOptions("Níveis de ensino", levels);
     logger.info("Selecionados níveis de ensino: " + String.join(", ", levels));
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage schoolYears(String... years) {
+  public T schoolYears(String... years) {
     this.selectModalOptions("Anos de ensino", years);
     logger.info("Selecionados anos de ensino: " + String.join(", ", years));
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage ageGroups(String... groups) {
+  public T ageGroups(String... groups) {
     this.selectModalOptions("Faixas etárias", groups);
     logger.info("Selecionadas faixas etárias: " + String.join(", ", groups));
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage childrenOrTeens(int count) {
+  public T childrenOrTeens(int count) {
     this.replaceText(
       this.inputByLabel("N.° de crianças/adolescentes"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de crianças/adolescentes: " + count);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage adults(int count) {
+  public T adults(int count) {
     this.replaceText(
       this.inputByLabel("N.° de adultos"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de adultos: " + count);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage educators(int count) {
+  public T educators(int count) {
     this.replaceText(
       this.inputByLabel("N.° de educadores/acompanhantes"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de educadores/acompanhantes: " + count);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage specialNeedsVisitors(int count) {
+  public T specialNeedsVisitors(int count) {
     this.replaceText(
       this.inputByLabel("N.° de visitantes com NE"),
       String.valueOf(count)
     );
     logger.info("Preenchido número de visitantes com NE: " + count);
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage specialNeedsTypes(String types) {
+  public T specialNeedsTypes(String types) {
     this.replaceText(
       this.textareaByLabel("Tipos de necessidades específicas"),
       types
     );
     logger.info("Preenchidos tipos de necessidades específicas");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage accessibilityResources(String resources) {
+  public T accessibilityResources(String resources) {
     this.replaceText(
       this.textareaByLabel("Recursos de acessibilidade necessários"),
       resources
     );
     logger.info("Preenchidos recursos de acessibilidade necessários");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage visitObjective(String objective) {
+  public T visitObjective(String objective) {
     this.replaceText(
       this.textareaByLabel("Objetivo da visita"),
       objective
     );
     logger.info("Preenchido objetivo da visita");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage interestTopics(String topics) {
+  public T interestTopics(String topics) {
     this.replaceText(
       this.textareaByLabel("Temas de interesse na visita"),
       topics
     );
     logger.info("Preenchidos temas de interesse na visita");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage desiredSpaces(String spaces) {
+  public T desiredSpaces(String spaces) {
     this.replaceText(
       this.textareaByLabel("Espaços de visitação desejados"),
       spaces
     );
     logger.info("Preenchidos espaços de visitação desejados");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage desiredServices(String services) {
+  public T desiredServices(String services) {
     this.replaceText(
       this.textareaByLabel("Atendimentos desejados"),
       services
     );
     logger.info("Preenchidos atendimentos desejados");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage preparatoryActivities(String activities) {
+  public T preparatoryActivities(String activities) {
     this.replaceText(
       this.textareaByLabel("Atividades preparatórias para a visita"),
       activities
     );
     logger.info("Preenchidas atividades preparatórias para a visita");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage postVisitActivities(String activities) {
+  public T postVisitActivities(String activities) {
     this.replaceText(
       this.textareaByLabel("Atividades posteriores à visita"),
       activities
     );
     logger.info("Preenchidas atividades posteriores à visita");
-    return this;
+    return this.self();
   }
 
-  public RequestAppointmentPage notes(String notes) {
+  public T notes(String notes) {
     this.replaceText(
       this.textareaByLabel("Observações"),
       notes
     );
     logger.info("Preenchidas observações do agendamento");
-    return this;
-  }
-
-  public HomePage submit() {
-    this.buttonByText("Solicitar agendamento").click();
-    logger.info("Solicitação de agendamento enviada");
-    this.buttonByText("Solicitar agendamento de visita");
-    return new HomePage(driver);
-  }
-
-  public HomePage cancel() {
-    this.buttonByText("Cancelar").click();
-    logger.info("Solicitação de agendamento cancelada para voltar ao início");
-    this.buttonByText("Solicitar agendamento de visita");
-    return new HomePage(driver);
+    return this.self();
   }
 }

@@ -28,10 +28,10 @@ public class HomePage extends GenericPageWithMenu<HomePage> {
     return new VisitCreatePage(driver);
   }
 
-  public RequestAppointmentPage requestAppointment() {
+  public RequestAppointmentCreatePage requestAppointment() {
     this.buttonByText("Solicitar agendamento de visita").click();
     logger.info("Iniciando solicitação de agendamento de visita");
-    return new RequestAppointmentPage(driver);
+    return new RequestAppointmentCreatePage(driver);
   }
 
   private String formatDateLabel(LocalDate date) {
@@ -134,6 +134,22 @@ public class HomePage extends GenericPageWithMenu<HomePage> {
     );
     return this;
   }
+
+  public RequestAppointmentEditPage editPendingAppointment(
+    LocalDate date,
+    String expectedTime,
+    String institution,
+    String schoolYears,
+    int totalVisitors
+  ) {
+    this.openEditFromCard(
+      "cartão de agendamento pendente não encontrado para edição",
+      this.pendingAppointmentCardLocator(date, expectedTime, institution, schoolYears, totalVisitors)
+    );
+    logger.info("Iniciando edição de solicitação de agendamento pendente");
+    return new RequestAppointmentEditPage(driver);
+  }
+
   public HomePage recentVisitCard(LocalDate date, String expectedTime, int totalVisitors) {
     String dateLabel = this.formatDateLabel(date);
     String timeLabel = expectedTime + " h";
