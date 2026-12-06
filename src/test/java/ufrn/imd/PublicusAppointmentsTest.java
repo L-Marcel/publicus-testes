@@ -9,17 +9,10 @@ import ufrn.imd.pages.LoginPage;
 public class PublicusAppointmentsTest extends GenericWebTest {
   private final String url = "https://testeihc.imd.ufrn.br/publicus/";
 
-  private LocalDate nextAvailableDate() {
-    LocalDate date = LocalDate.now().plusDays(1);
-    while (date.getDayOfWeek() == DayOfWeek.SUNDAY || date.getDayOfWeek() == DayOfWeek.MONDAY)
-      date = date.plusDays(1);
-    return date;
-  }
-
   @Test
   void mustRequestAppointmentAsRecepcionist() {
     LoginPage login = new LoginPage(driver);
-    LocalDate date = this.nextAvailableDate();
+    LocalDate date = this.nextDateExcluding(DayOfWeek.SUNDAY, DayOfWeek.MONDAY);
 
     login
       .navigate(url)
