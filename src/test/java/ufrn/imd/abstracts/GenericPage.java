@@ -367,4 +367,38 @@ public abstract class GenericPage<T extends GenericPage<?>> {
 
     this.waitUntilGone("seletor de data não fechou", "[role='dialog'], [role='alertdialog']");
   }
+
+  protected void selectMenuOption(String fieldLabel, String optionText) {
+    logger.info("Selecionando \"" + optionText + "\" em \"" + fieldLabel + "\"");
+
+    this.until(
+      "campo \"" + fieldLabel + "\" não ficou habilitado",
+      ExpectedConditions.elementToBeClickable(
+        By.xpath(
+          "//*[@role='button' and not(ancestor-or-self::*[@disabled or @aria-disabled='true'])" +
+            " and (contains(normalize-space(), '" + fieldLabel + "') or contains(normalize-space(@aria-label), '" + fieldLabel + "'))]"
+        )
+      )
+    ).click();
+
+    this.clickableByRoleContaining("menuitem", optionText).click();
+    this.waitUntilGone("menu de \"" + fieldLabel + "\" não fechou", "[role='menu']");
+  }
+
+  protected void confirmDialogIfPresent(String buttonText, Duration timeout) {
+    if (this.waitBriefly(timeout, d -> !d.findElements(DIALOG_LOCATOR).isEmpty())) {
+      logger.info("Confirmando diálogo com \"" + buttonText + "\"");
+      WebElement confirmButton = this.until(
+        "botão \"" + buttonText + "\" não encontrado no diálogo",
+        ExpectedConditions.elementToBeClickable(
+          By.xpath(
+            "//*[@role='dialog' or @role='alertdialog']//*[@role='button'" +
+              " and (normalize-space()='" + buttonText + "' or normalize-space(@aria-label)='" + buttonText + "')]"
+          )
+        )
+      );
+      confirmButton.click();
+      this.waitUntilGone("diálogo não fechou", "[role='dialog'], [role='alertdialog']");
+    }
+  }
 }
